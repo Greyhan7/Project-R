@@ -1,0 +1,22 @@
+{
+  "name": "@r/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@r/db": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "~7.0.2",
+    "wrangler": "^4.171.1"
+  }
+}
