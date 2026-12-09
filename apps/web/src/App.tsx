@@ -1,13 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiGet } from './lib/api'
 
 export default function App() {
   const health = useQuery({
     queryKey: ['health'],
-    queryFn: async () => {
-      const res = await fetch('/api/health')
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return (await res.json()) as { ok: boolean }
-    },
+    queryFn: () => apiGet<{ ok: boolean }>('/health'),
   })
 
   return (

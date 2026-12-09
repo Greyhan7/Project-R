@@ -2,6 +2,7 @@
   "name": "project-r",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",

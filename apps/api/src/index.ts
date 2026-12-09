@@ -1,19 +1,35 @@
 import { createDb } from '@r/db'
 import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
 
 type Bindings = {
   DATABASE_URL: string
+  // 배포된 web 주소들 (쉼표 구분). wrangler.jsonc vars 에서 설정
+  WEB_ORIGINS?: string
 }
 
 const app = new Hono<{ Bindings: Bindings }>().basePath('/api')
+
+app.use('*', (c, next) => {
+  const allowed = (c.env.WEB_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  return cors({
+    origin: (origin) =>
+      allowed.includes(origin) ||
+      origin.startsWith('http://localhost:') ||
+      // Pages 프리뷰 배포 (<hash>.project-r-web.pages.dev)
+      /^https:\/\/([a-z0-9-]+\.)?project-r-web\.pages\.dev$/.test(origin)
+        ? origin
+        : null,
+  })(c, next)
+})
 
 app.get('/health', (c) => c.json({ ok: true }))
 
 // Neon 연결 확인용: SELECT 1 + pg_trgm 확장 설치 여부
 app.get('/db-check', async (c) => {
   if (!c.env.DATABASE_URL) {
-    return c.json({ ok: false, error: 'DATABASE_URL 이 설정되지 않음 (apps/api/.dev.vars)' }, 500)
+    return c.json({ ok: false, error: 'DATABASE_URL 이 설정되지 않음' }, 500)
   }
   try {
     const db = createDb(c.env.DATABASE_URL)
