@@ -17,8 +17,8 @@ app.use('*', (c, next) => {
     origin: (origin) =>
       allowed.includes(origin) ||
       origin.startsWith('http://localhost:') ||
-      // Pages 프리뷰 배포 (<hash>.project-r-web.pages.dev)
-      /^https:\/\/([a-z0-9-]+\.)?project-r-web\.pages\.dev$/.test(origin)
+      // web Worker 본 주소 + 프리뷰 주소 (<version>-project-r-web.<sub>.workers.dev)
+      /^https:\/\/([a-z0-9-]+-)?project-r-web\.[a-z0-9-]+\.workers\.dev$/.test(origin)
         ? origin
         : null,
   })(c, next)
